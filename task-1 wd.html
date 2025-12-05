@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MySite — Color-changing Background Demo</title>
+<meta name="description" content="Fixed navigation; full-screen color changes while scrolling; fully functional demo site." />
+<style>
+  :root{
+    --nav-h:64px;
+    --accent:#3b82f6;
+    --muted:#6b7280;
+    --card-bg: #ffffff;
+    --card-radius:12px;
+    --transition-fast: 240ms cubic-bezier(.2,.9,.3,1);
+  }
+
+  /* Base */
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family: Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #0f172a;
+    transition: background-color 600ms ease; /* <-- screen color smoothly changes */
+    background: linear-gradient(180deg,#eef2ff,#fff); /* initial */
+  }
+  .container{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+  /* NAV - fixed, DOES NOT CHANGE on scroll (per your request) */
+  nav.site-nav{
+    position:fixed;
+    inset:0 0 auto 0;
+    height:var(--nav-h);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 1rem;
+    z-index:9999;
+    background: rgba(255,255,255,0.85); /* consistent look */
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(15,23,42,0.06);
+    transition: background var(--transition-fast);
+  }
+  .brand{display:flex;align-items:center;gap:.5rem;font-weight:700}
+  .brand .logo{font-size:1.1rem}
+
+  .nav-links{display:flex;gap:.35rem;align-items:center}
+  .nav-links a{
+    display:inline-block;
+    padding:.45rem .7rem;
+    color: #0f172a; /* consistent text color */
+    text-decoration:none;
+    border-radius:10px;
+    font-weight:600;
+    transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+  }
+  .nav-links a:hover,
+  .nav-links a:focus{
+    transform: translateY(-3px);
+    background: rgba(59,130,246,0.08);
+    outline:none;
+  }
+  /* active link highlight is a color change only */
+  .nav-links a.active{
+    background: linear-gradient(90deg,var(--accent), #06b6d4);
+    color: #fff;
+  }
+
+  /* Mobile */
+  .menu-toggle{display:none;border:0;background:none;padding:.35rem;border-radius:8px;cursor:pointer}
+  .mobile-panel{display:none;position:absolute;left:10px;right:10px;top:calc(var(--nav-h) + 8px);background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);padding:.6rem;border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.08)}
+  .mobile-panel a{display:block;padding:.6rem;border-radius:8px;text-decoration:none;color:inherit}
+
+  @media (max-width:960px){
+    .nav-links{display:none}
+    .menu-toggle{display:inline-flex}
+  }
+
+  /* Page content: sections are transparent so body background shows through */
+  main{margin-top:var(--nav-h)}
+  section{
+    min-height:85vh;
+    padding:84px 0;
+    display:flex;
+    align-items:center;
+  }
+  h1,h2{margin:0 0 .6rem}
+  p.lead{margin:0 0 1rem;color:var(--muted)}
+
+  /* keep content readable: white cards on top of body background */
+  .card{
+    background:var(--card-bg);
+    border-radius:var(--card-radius);
+    padding:18px;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.06);
+  }
+  /* layout helpers */
+  .split{display:grid;grid-template-columns:1fr 360px;gap:28px;align-items:start}
+  @media (max-width:960px){ .split{grid-template-columns:1fr} }
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px}
+  .thumb{height:160px;border-radius:10px;object-fit:cover;width:100%}
+
+  /* contact */
+  .contact-form{max-width:680px}
+  .field{display:flex;flex-direction:column;margin-bottom:10px}
+  label{font-size:.85rem;margin-bottom:6px;color:var(--muted)}
+  input,textarea{padding:10px;border-radius:8px;border:1px solid rgba(2,6,23,0.06);font-size:1rem}
+  .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+
+  /* footer */
+  footer{padding:28px 0;color:var(--muted);border-top:1px solid rgba(15,23,42,0.04);margin-top:28px; background:transparent}
+
+  /* small utilities */
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav" id="siteNav" role="navigation" aria-label="Main navigation">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <a class="brand" href="#home"><span class="logo">🌿</span><span>MySite</span></a>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:1rem">
+      <div class="nav-links" id="navLinks" role="menubar" aria-label="Main menu">
+        <a href="#home" role="menuitem" data-target="home">Home</a>
+        <a href="#about" role="menuitem" data-target="about">About</a>
+        <a href="#services" role="menuitem" data-target="services">Services</a>
+        <a href="#gallery" role="menuitem" data-target="gallery">Gallery</a>
+        <a href="#contact" role="menuitem" data-target="contact">Contact</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobilePanel" aria-label="Toggle menu">
+        ☰
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-panel" id="mobilePanel" aria-hidden="true">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+  <!-- Each section has a data-color — only this color is applied to body background when section is active -->
+  <section id="home" data-color="#eef2ff">
+    <div class="container split">
+      <div>
+        <div class="card">
+          <h1>Welcome to MySite</h1>
+          <p class="lead">Welcome to MySite — a small demo site showcasing a responsive, fixed navigation that changes style on scroll and interactive hover/active states. Keep scrolling to explore each section. The navigation is fixed so it remains visible across pages and sections.</p>
+          <p>This demo keeps layout and navigation constant while the <strong>entire screen color</strong> changes to match each section.</p>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h3>Quick links</h3>
+        <p class="muted" style="margin:6px 0 0">Try: hover a menu item / resize the browser / scroll to see the background color change.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="about" data-color="#111827">
+    <div class="container">
+      <div class="card">
+        <h2>About</h2>
+        <p class="lead">This is the about section. The site design keeps the content in a white card so it stays readable regardless of background color.</p>
+        <p>Behavior note: only the background color of the page changes while scrolling — nothing else shifts, resizes, or changes layout.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" data-color="#fef3c7">
+    <div class="container">
+      <div class="card">
+        <h2>Services</h2>
+        <p class="lead">We offer design, front-end development, and branding.</p>
+        <div class="cards" style="margin-top:12px">
+          <div class="card"><h3>Design</h3><p class="muted">UI, prototypes and accessible interfaces.</p></div>
+          <div class="card"><h3>Development</h3><p class="muted">Semantic HTML, clean CSS, performant JS.</p></div>
+          <div class="card"><h3>Branding</h3><p class="muted">Identity systems and messaging.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" data-color="#ecfeff">
+    <div class="container">
+      <div class="card">
+        <h2>Gallery</h2>
+        <p class="lead">Placeholders below — swap with your images.</p>
+        <div class="cards" style="margin-top:12px">
+          <div class="card"><div style="height:120px;border-radius:8px;background:#e6f7f6;display:flex;align-items:center;justify-content:center">Project A</div></div>
+          <div class="card"><div style="height:120px;border-radius:8px;background:#e6f7f6;display:flex;align-items:center;justify-content:center">Project B</div></div>
+          <div class="card"><div style="height:120px;border-radius:8px;background:#e6f7f6;display:flex;align-items:center;justify-content:center">Project C</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" data-color="#dcfce7">
+    <div class="container">
+      <div class="card">
+        <h2>Contact</h2>
+        <p class="lead">Send a message — demo form below.</p>
+        <form class="contact-form" id="contactForm" onsubmit="return false;">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" required placeholder="Your name"></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required placeholder="you@example.com"></div>
+          <div class="field"><label for="message">Message</label><textarea id="message" name="message" required placeholder="Tell us about your project"></textarea></div>
+          <div style="display:flex;gap:12px;align-items:center"><button class="btn" id="submitBtn">Send Message</button><div id="formMsg" class="muted" style="font-size:.95rem"></div></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:.6rem"><span class="logo">🌿</span><div style="font-weight:600">MySite</div></div>
+    <div class="muted">© <span id="year"></span> MySite — Built with care</div>
+  </div>
+</footer>
+
+<script>
+  // basic behaviors: mobile menu, active link, and background color swap
+  const menuToggle = document.getElementById('menuToggle');
+  const mobilePanel = document.getElementById('mobilePanel');
+  const mobileLinks = mobilePanel.querySelectorAll('a');
+  const links = document.querySelectorAll('.nav-links a');
+  const sections = document.querySelectorAll('main section[id]');
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Mobile toggle (does not change nav look)
+  menuToggle.addEventListener('click', () => {
+    const open = mobilePanel.classList.toggle('open');
+    mobilePanel.style.display = open ? 'block' : 'none';
+    menuToggle.setAttribute('aria-expanded', String(open));
+    mobilePanel.setAttribute('aria-hidden', String(!open));
+  });
+  mobileLinks.forEach(a => a.addEventListener('click', () => {
+    mobilePanel.classList.remove('open');
+    mobilePanel.style.display = 'none';
+    menuToggle.setAttribute('aria-expanded','false');
+    mobilePanel.setAttribute('aria-hidden','true');
+  }));
+
+  // IntersectionObserver: when a section is mostly visible, change the full-screen color (body background)
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting && entry.intersectionRatio > 0.6){
+        const color = entry.target.dataset.color || '#ffffff';
+        document.body.style.background = color; // only screen color changes
+        // update active link (color change only)
+        const id = entry.target.id;
+        links.forEach(a => a.classList.toggle('active', a.dataset.target === id));
+      }
+    });
+  }, {threshold: [0.6, 0.9]});
+
+  sections.forEach(s => observer.observe(s));
+
+  // contact form demo submit
+  const submitBtn = document.getElementById('submitBtn');
+  const formMsg = document.getElementById('formMsg');
+  submitBtn.addEventListener('click', () => {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+    if(!name || !email || !message){
+      formMsg.textContent = 'Please complete all fields.';
+      formMsg.style.color = '#b45309';
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+    formMsg.textContent = '';
+    setTimeout(() => {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Message';
+      formMsg.textContent = 'Thanks — your message was sent (demo).';
+      formMsg.style.color = 'green';
+      document.getElementById('contactForm').reset();
+    }, 800);
+  });
+
+  // keyboard navigation for menu
+  links.forEach((link, idx, arr) => {
+    link.addEventListener('keydown', e => {
+      if(e.key === 'ArrowRight') arr[(idx+1) % arr.length].focus();
+      if(e.key === 'ArrowLeft') arr[(idx-1+arr.length) % arr.length].focus();
+    });
+  });
+
+  // ensure initial background matches first section
+  (function initBg(){
+    const first = document.querySelector('main section[id]');
+    if(first && first.dataset.color) document.body.style.background = first.dataset.color;
+  })();
+</script>
+</body>
+</html>
+
+
